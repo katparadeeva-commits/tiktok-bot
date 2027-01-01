@@ -11,12 +11,21 @@ STATE = Path("state.json")
 
 def send(text):
     token = os.environ["BOT_TOKEN"]
-    data = urllib.parse.urlencode(
-        {"chat_id": os.environ["CHAT_ID"], "text": text}
-    ).encode()
-    urllib.request.urlopen(
-        f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30
-    )
+    sent = 0
+    for chat_id in os.environ["CHAT_ID"].split(","):
+        data = urllib.parse.urlencode(
+            {"chat_id": chat_id.strip(), "text": text}
+        ).encode()
+        try:
+            urllib.request.urlopen(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data, timeout=30
+            )
+            sent += 1
+        except Exception as e:
+            print(f"Одному получателю не отправилось: {e}")
+    if not sent:
+        raise RuntimeError("Сообщение не отправилось никому")
 
 
 def check_videos(state):
